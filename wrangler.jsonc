@@ -1,14 +1,7 @@
 {
-	"$schema": "./node_modules/wrangler/config-schema.json",
-	"compatibility_date": "2026-08-24",
-	"compatibility_flags": ["global_fetch_strictly_public"],
-	"name": "astro",
-	"main": "@astrojs/cloudflare/entrypoints/server",
-	"assets": {
-		"directory": "./dist",
-		"binding": "ASSETS"
-	},
-	"observability": {
-		"enabled": true
-	}
+  "name": "formation",
+  "compatibility_date": "2026-11-25", // Update to the day you deploy
+  "assets": {
+    "directory": "./dist"
+  }
 }
