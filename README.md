@@ -38,7 +38,7 @@ PUBLIC_SUPABASE_URL=https://<projet>.supabase.co
 PUBLIC_SUPABASE_ANON_KEY=<clé-anon>
 ```
 
-Dans les variables du Worker Cloudflare `formationia`, configurez aussi `SUPABASE_URL` et `SUPABASE_ANON_KEY`. Les routes serveur d’inscription, de connexion et de callback lisent ces variables au runtime. Configurez dans Supabase l’URL du site et l’URL de redirection vers `/api/auth/callback`.
+Dans les variables du Worker Cloudflare `formation`, configurez aussi `SUPABASE_URL` et `SUPABASE_ANON_KEY`. Les routes serveur d’inscription, de connexion et de callback lisent ces variables au runtime. Configurez dans Supabase l’URL du site et l’URL de redirection vers `/api/auth/callback`.
 
 ### Stripe
 
@@ -55,7 +55,7 @@ Wrangler demande la valeur de chaque secret. La création ou la mise à jour d�
 
 ## Déploiement sur Cloudflare Workers
 
-Le Worker est nommé `formationia` dans `wrangler.jsonc`. Les variables Supabase doivent être configurées dans Cloudflare avant le déploiement. Les variables `PUBLIC_SUPABASE_*` doivent être présentes dans l’environnement de build.
+Le Worker est nommé `formation` dans `wrangler.jsonc`. Les variables Supabase doivent être configurées dans Cloudflare avant le déploiement. Les variables `PUBLIC_SUPABASE_*` doivent être présentes dans l’environnement de build.
 
 1. Authentifiez Wrangler et vérifiez le compte cible :
 
