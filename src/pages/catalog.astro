@@ -16,7 +16,6 @@ const promptPacks = [
         name: 'Pack 150+ Prompts Copywriting & SEO',
         description: 'Rédige des articles optimisés, des posts LinkedIn et des pages de vente persuasives.',
         price: '19,00 €',
-        priceId: 'price_1U7ehwI2T1GqWW2uzzJoUb9H',
         badge: 'Best-Seller',
         image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=800&q=80',
         highlights: ['ChatGPT & Claude 3.5', 'Frameworks AIDA & PAS', 'Accès Notion + PDF'],
@@ -27,7 +26,6 @@ const promptPacks = [
         name: 'Kit Prompts Midjourney v6 & DALL-E',
         description: 'Styles visuels, rendus photoréalistes, logos vectoriels et mockups de marque.',
         price: '24,00 €',
-        priceId: 'price_1U7epEI2T1GqWW2uCPeGqZKZ',
         badge: 'Créatif',
         image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
         highlights: ['50+ styles graphiques', 'Rendus optimisés', 'Guide PDF pas à pas'],
@@ -38,7 +36,6 @@ const promptPacks = [
         name: 'Pack Automatisation Make & Airtable',
         description: 'Prompts système pour générer des scripts JSON, des expressions regex et bases de données.',
         price: '29,00 €',
-        priceId: '',
         badge: 'Productivité',
         image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
         highlights: ['Génération JSON / regex', 'Workflows Make guidés', 'Templates Airtable'],
@@ -49,7 +46,6 @@ const promptPacks = [
         name: 'Méga-Bundle Ultime (500+ Prompts)',
         description: 'L\'intégrale : Rédaction, Image, Automatisation, Business et Prospection B2B.',
         price: '49,00 €',
-        priceId: '',
         badge: 'Complet',
         image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=800&q=80',
         highlights: ['Tous les packs inclus', 'Templates de gestion Notion', 'Mises à jour mensuelles'],
@@ -66,7 +62,6 @@ const videoTutorials = [
         duration: '1 h 45 min',
         level: 'Intermédiaire',
         price: '29,00 €',
-        priceId: 'price_1U7Y22I2T1GqWW2u84UrKWsv',
         image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80',
         topics: ['Connexion API', 'Gestion de la mémoire', 'Fichier JSON inclus'],
     },
@@ -78,7 +73,6 @@ const videoTutorials = [
         duration: '1 h 15 min',
         level: 'Débutant',
         price: '29,00 €',
-        priceId: 'price_1U7Y8zI2T1GqWW2uOzkQj7as',
         image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=800&q=80',
         topics: ['Make.com + Airtable', 'Génération image IA', 'Planificateur Buffer'],
     },
@@ -92,7 +86,6 @@ const courses = [
         name: 'Formation Complète : Prompt Engineering',
         description: 'Maîtrise les LLM, l’ingénierie de prompts et le fine-tuning appliqué aux entreprises.',
         price: '99,00 €',
-        priceId: 'price_1U7Y22I2T1GqWW2u84UrKWsv',
         image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80',
         features: ['8 heures de vidéos', 'Exercices pratiques', 'Certification officielle'],
     },
@@ -102,7 +95,6 @@ const courses = [
         name: 'Bootcamp No-Code & Automatisation Pro',
         description: 'Crée des architectures web robustes sans code et automatise des processus métiers complets.',
         price: '199,00 €',
-        priceId: 'price_1U7Y8zI2T1GqWW2uOzkQj7as',
         image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
         features: ['5 projets concrets', 'Templates Make & Airtable', 'Accès direct formateur'],
     },
@@ -203,7 +195,7 @@ const courses = [
                                         </a>
                                         <button
                                                 type="button"
-                                                data-price-id={pack.priceId}
+                                                data-offer-id={pack.slug}
                                                 class="stripe-checkout-btn inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow transition"
                                         >
                                             Acheter
@@ -290,7 +282,7 @@ const courses = [
                                         </a>
                                         <button
                                                 type="button"
-                                                data-price-id={tuto.priceId}
+                                                data-offer-id={tuto.slug}
                                                 class="stripe-checkout-btn inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white shadow-sm hover:shadow transition"
                                         >
                                             Acheter le tuto
@@ -367,7 +359,7 @@ const courses = [
                                         </a>
                                         <button
                                                 type="button"
-                                                data-price-id={course.priceId}
+                                                data-offer-id={course.slug}
                                                 class="stripe-checkout-btn inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:shadow transition"
                                         >
                                             Commander
@@ -389,8 +381,8 @@ const courses = [
                 btn.addEventListener('click', async (e) => {
                     e.preventDefault();
                     const target = e.currentTarget as HTMLButtonElement;
-                    const priceId = target.dataset.priceId;
-                    if (!priceId) return;
+                    const offerId = target.dataset.offerId;
+                    if (!offerId) return;
 
                     const originalText = target.innerText;
                     target.disabled = true;
@@ -400,13 +392,14 @@ const courses = [
                         const res = await fetch('/api/create-checkout-session', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ priceId }),
+                            body: JSON.stringify({ offerId }),
                         });
-                        const data = await res.json();
-                        if (data.url) {
+                        const data = (await res.json()) as { url?: unknown; error?: unknown };
+                        if (typeof data.url === 'string') {
                             window.location.href = data.url;
                         } else {
-                            alert(`Erreur : ${data.error || 'Impossible d’initialiser le paiement.'}`);
+                            const error = typeof data.error === 'string' ? data.error : 'Impossible d’initialiser le paiement.';
+                            alert(`Erreur : ${error}`);
                             target.disabled = false;
                             target.innerText = originalText;
                         }

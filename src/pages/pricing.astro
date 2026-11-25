@@ -44,12 +44,9 @@ const metadata = {
                         target: '_self',
                         text: 'Get started',
                         href: '#',
-                        attrs: {
-                            'data-price-id': 'price_1U7XsII2T1GqWW2unUTGz8M3',
-                            'data-mode': 'subscription',
-                            'data-astro-reload': 'true',
-                            class: 'stripe-checkout-btn'
-                        }
+                        'data-offer-id': 'pricing-basic',
+                        'data-astro-reload': 'true',
+                        class: 'stripe-checkout-btn',
                     },
                 },
                 {
@@ -68,11 +65,8 @@ const metadata = {
                         target: '_self',
                         text: 'Get started',
                         href: '#',
-                        attrs: {
-                            'data-price-id': 'price_1U7Y22I2T1GqWW2u84UrKWsv',
-                            'data-mode': 'subscription',
-                            class: 'stripe-checkout-btn'
-                        }
+                        'data-offer-id': 'pricing-a-la-carte',
+                        class: 'stripe-checkout-btn',
                     },
                     hasRibbon: true,
                     ribbonTitle: 'popular',
@@ -92,12 +86,9 @@ const metadata = {
                         target: '_self',
                         text: 'Get started',
                         href: '#',
-                        attrs: {
-                            'data-price-id': 'price_1U7Y8zI2T1GqWW2uOzkQj7as',
-                            'data-mode': 'subscription',
-                            'data-astro-reload': 'true',
-                            class: 'stripe-checkout-btn'
-                        }
+                        'data-offer-id': 'pricing-premium',
+                        'data-astro-reload': 'true',
+                        class: 'stripe-checkout-btn',
                     },
                 },
             ]}
@@ -215,9 +206,8 @@ const metadata = {
                 button.addEventListener('click', async (e) => {
                     e.preventDefault();
 
-                    const priceId = button.getAttribute('data-price-id');
-                    const mode = button.getAttribute('data-mode') || 'subscription';
-                    if (!priceId) return;
+                    const offerId = button.getAttribute('data-offer-id');
+                    if (!offerId) return;
 
                     const originalText = button.textContent;
                     button.textContent = 'Chargement...';
@@ -228,15 +218,16 @@ const metadata = {
                             headers: {
                                 'Content-Type': 'application/json',
                             },
-                            body: JSON.stringify({ priceId, mode }),
+                            body: JSON.stringify({ offerId }),
                         });
 
-                        const data = await response.json();
+                        const data = (await response.json()) as { url?: unknown; error?: unknown };
 
-                        if (data.url) {
+                        if (typeof data.url === 'string') {
                             window.location.href = data.url;
                         } else {
-                            alert('Erreur lors de la création de la session : ' + (data.error || 'Erreur inconnue'));
+                            const error = typeof data.error === 'string' ? data.error : 'Erreur inconnue';
+                            alert('Erreur lors de la création de la session : ' + error);
                             button.textContent = originalText;
                         }
                     } catch (err) {

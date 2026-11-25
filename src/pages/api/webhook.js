@@ -1,11 +1,10 @@
 export const prerender = false;
 
 import { getStripeClient } from '~/lib/stripeClient.js';
+import { verifyStripeWebhookEvent } from '~/lib/stripeWebhook.js';
 import { env } from 'cloudflare:workers';
-// Importez votre client de base de données ici si besoin (ex: Prisma, Supabase, etc.)
 
 export async function POST({ request }) {
-    const stripeClient = getStripeClient();
     const signature = request.headers.get('stripe-signature');
     const webhookSecret = env.STRIPE_WEBHOOK_SECRET;
 
@@ -13,31 +12,31 @@ export async function POST({ request }) {
         return new Response('The STRIPE_WEBHOOK_SECRET Cloudflare secret is not configured.', { status: 500 });
     }
 
-    let event;
-
-    try {
-        const body = await request.text();
-
-        // Vérification de la signature pour s'assurer que la requête vient bien de Stripe
-        event = stripeClient.webhooks.constructEvent(body, signature, webhookSecret);
-    } catch (err) {
-        console.error(`Erreur de signature Webhook : ${err.message}`);
-        return new Response(`Webhook Error: ${err.message}`, { status: 400 });
+    if (!env.STRIPE_SECRET_KEY) {
+        return new Response('The STRIPE_SECRET_KEY Cloudflare secret is not configured.', { status: 500 });
     }
 
-    // Traitement de l'événement
-    if (event.type === 'checkout.session.completed') {
+    if (!signature) {
+        return new Response('Missing Stripe signature.', { status: 400 });
+    }
+
+    let event;
+    try {
+        const body = await request.text();
+        event = await verifyStripeWebhookEvent(getStripeClient(), body, signature, webhookSecret);
+    } catch (err) {
+        console.error('Stripe webhook signature verification failed:', err.message);
+        return new Response('Invalid Stripe webhook payload or signature.', { status: 400 });
+    }
+
+    if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
         const session = event.data.object;
-
-        const customerEmail = session.customer_details?.email;
-        const subscriptionId = session.subscription;
-        const customerId = session.customer;
-
-        console.log(`Paiement réussi pour : ${customerEmail}`);
-        console.log(`ID Abonnement : ${subscriptionId}`);
-
-        // TODO : Enregistrez l'abonnement en base de données ici
-        // Ex: Mettre à jour l'utilisateur avec customerId et passer isSubscribed à true
+        console.log('Stripe checkout payment confirmed:', {
+            eventId: event.id,
+            eventType: event.type,
+            sessionId: session.id,
+            offerId: session.metadata?.offerId,
+        });
     }
 
     return new Response(JSON.stringify({ received: true }), {

@@ -12,7 +12,6 @@ const allItems: Record<string, any> = {
         category: 'Bibliothèque de prompts',
         description: 'Une suite complète de prompts conçus pour accélérer la production d\'articles, de posts LinkedIn et de landing pages haute conversion.',
         price: '19,00 €',
-        priceId: 'price_1U7XsII2T1GqWW2unUTGz8M3',
         image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80',
         content: [
             '30 Prompts de recherche d’angles éditoriaux et d’intention de recherche SEO.',
@@ -28,7 +27,6 @@ const allItems: Record<string, any> = {
         category: 'Bibliothèque de prompts',
         description: 'Générez des visuels professionnels, des photographies réalistes et des éléments de branding sans compétences en graphisme.',
         price: '24,00 €',
-        priceId: 'price_1U7Y22I2T1GqWW2u84UrKWsv',
         image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
         content: [
             '50+ Styles artistiques et photographiques documentés avec exemples visuels.',
@@ -43,7 +41,6 @@ const allItems: Record<string, any> = {
         category: 'Bibliothèque de prompts',
         description: 'Concevez vos logiques métier et résolvez vos blocages techniques sur vos outils No-Code préférés.',
         price: '29,00 €',
-        priceId: 'price_1U7Y8zI2T1GqWW2uOzkQj7as',
         image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
         content: [
             'Prompts pour générer des expressions régulières (Regex) sans erreur.',
@@ -57,7 +54,6 @@ const allItems: Record<string, any> = {
         category: 'Pack complet',
         description: 'Accédez à l’intégralité de nos bibliothèques de prompts dans un tableau de bord Notion tout-en-un.',
         price: '49,00 €',
-        priceId: 'price_1U7XsII2T1GqWW2unUTGz8M3',
         image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80',
         content: [
             'L\'accès complet aux 3 bibliothèques : Copywriting, Midjourney et Automatisation.',
@@ -71,7 +67,6 @@ const allItems: Record<string, any> = {
         category: 'Tutoriel vidéo',
         description: 'Atelier vidéo complet de 1 h 45 min pour concevoir et héberger votre premier agent autonome connecté à vos outils.',
         price: '29,00 €',
-        priceId: 'price_1U7Y22I2T1GqWW2u84UrKWsv',
         image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
         content: [
             'Vidéo HD de 1 h 45 min accessible en streaming illimité.',
@@ -85,7 +80,6 @@ const allItems: Record<string, any> = {
         category: 'Tutoriel vidéo',
         description: 'Découvrez la méthode complète pour concevoir un flux automatisé de posts et carrousels engageants.',
         price: '29,00 €',
-        priceId: 'price_1U7Y8zI2T1GqWW2uOzkQj7as',
         image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=80',
         content: [
             'Vidéo pratique de 1 h 15 min structurée par chapitres.',
@@ -99,7 +93,6 @@ const allItems: Record<string, any> = {
         category: 'Formation complète',
         description: 'Un programme structuré de 8 heures pour passer de simple utilisateur à consultant IA reconnu.',
         price: '99,00 €',
-        priceId: 'price_1U7Y22I2T1GqWW2u84UrKWsv',
         image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80',
         content: [
             '8 heures de formation vidéo découpées en 24 modules progressifs.',
@@ -113,7 +106,6 @@ const allItems: Record<string, any> = {
         category: 'Formation complète',
         description: 'Construisez des applications web évolutives et mettez en place des flux de travail automatisés pour vos clients.',
         price: '199,00 €',
-        priceId: 'price_1U7Y8zI2T1GqWW2uOzkQj7as',
         image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
         content: [
             'Programme intensif avec plus de 15 heures de cours et projets guidés.',
@@ -163,7 +155,7 @@ const metadata = {
                     <span class="text-3xl font-black text-slate-900 dark:text-white block mb-4">{item.price}</span>
                     <button
                             type="button"
-                            data-price-id={item.priceId}
+                            data-offer-id={slug}
                             class="stripe-checkout-btn w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition"
                     >
                         Acheter l'accès
@@ -193,8 +185,8 @@ const metadata = {
                 btn.addEventListener('click', async (e) => {
                     e.preventDefault();
                     const target = e.currentTarget as HTMLButtonElement;
-                    const priceId = target.dataset.priceId;
-                    if (!priceId) return;
+                    const offerId = target.dataset.offerId;
+                    if (!offerId) return;
 
                     const originalText = target.innerText;
                     target.disabled = true;
@@ -204,13 +196,14 @@ const metadata = {
                         const res = await fetch('/api/create-checkout-session', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ priceId }),
+                            body: JSON.stringify({ offerId }),
                         });
-                        const data = await res.json();
-                        if (data.url) {
+                        const data = (await res.json()) as { url?: unknown; error?: unknown };
+                        if (typeof data.url === 'string') {
                             window.location.href = data.url;
                         } else {
-                            alert(`Erreur : ${data.error || 'Impossible d’ouvrir la page de paiement.'}`);
+                            const error = typeof data.error === 'string' ? data.error : 'Impossible d’ouvrir la page de paiement.';
+                            alert(`Erreur : ${error}`);
                             target.disabled = false;
                             target.innerText = originalText;
                         }

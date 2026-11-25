@@ -14,6 +14,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "n",
+    "test:stripe": "node --test src/lib/stripe*.test.js",
     "check:astro": "astro check",
     "check:eslint": "eslint .",
     "check:prettier": "prettier --check .",

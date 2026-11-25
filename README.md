@@ -25,6 +25,7 @@ npm run build          # Générer le site et le Worker
 npm run preview        # Prévisualiser le build Astro
 npm run check:astro    # Vérifier les fichiers Astro et TypeScript
 npm run check:eslint   # Lancer ESLint
+npm run test:stripe    # Tester la validation du catalogue Stripe
 ```
 
 ## Configuration des services
@@ -38,7 +39,7 @@ PUBLIC_SUPABASE_URL=https://<projet>.supabase.co
 PUBLIC_SUPABASE_ANON_KEY=<clé-anon>
 ```
 
-Dans les variables du Worker Cloudflare `formationia`, configurez aussi `SUPABASE_URL` et `SUPABASE_ANON_KEY`. Les routes serveur d’inscription, de connexion et de callback lisent ces variables au runtime. Configurez dans Supabase l’URL du site et l’URL de redirection vers `/api/auth/callback`.
+Dans les variables du Worker Cloudflare `formation`, configurez aussi `SUPABASE_URL` et `SUPABASE_ANON_KEY`. Les routes serveur d’inscription, de connexion et de callback lisent ces variables au runtime. Configurez dans Supabase l’URL du site et l’URL de redirection vers `/api/auth/callback`.
 
 ### Stripe
 
@@ -49,13 +50,33 @@ npx wrangler secret put STRIPE_SECRET_KEY
 npx wrangler secret put STRIPE_WEBHOOK_SECRET
 ```
 
-Wrangler demande la valeur de chaque secret. La création ou la mise à jour d’un secret publie immédiatement une nouvelle version du Worker. Configurez le webhook Stripe vers `https://<domaine-du-site>/api/webhook`.
+Wrangler demande la valeur de chaque secret. La création ou la mise à jour d’un secret publie immédiatement une nouvelle version du Worker. Configurez le webhook Stripe vers `https://<domaine-du-site>/api/webhook` et abonnez-le aux événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`.
 
-**Avant d’activer les paiements en production :** confirmez chaque association entre une offre, son `price_...` Stripe, son mode (`payment` ou `subscription`) et l’environnement Stripe (test ou live). Le webhook reconnaît actuellement `checkout.session.completed`, mais l’enregistrement des achats et des droits d’accès en base reste à implémenter.
+Dans les variables du Worker Cloudflare, configurez le catalogue serveur `STRIPE_PRICE_CATALOG` au format JSON suivant. Remplacez les exemples par les Price IDs réels; ne réutilisez pas un même ID pour des offres différentes sans l’avoir confirmé dans Stripe.
+
+```json
+{
+  "pack-150-prompts-seo-copywriting": { "priceId": "price_xxx", "mode": "payment", "name": "Pack 150+ Prompts Copywriting & SEO" },
+  "kit-prompts-midjourney-dalle": { "priceId": "price_xxx", "mode": "payment", "name": "Kit Prompts Midjourney v6 & DALL-E" },
+  "pack-automatisation-make-airtable": { "priceId": "price_xxx", "mode": "payment", "name": "Pack Automatisation Make & Airtable" },
+  "mega-bundle-ultime-ia": { "priceId": "price_xxx", "mode": "payment", "name": "Méga-Bundle Ultime (500+ Prompts)" },
+  "tuto-agent-ia-n8n-openai": { "priceId": "price_xxx", "mode": "payment", "name": "Tuto Agent IA n8n & OpenAI" },
+  "tuto-automatisation-contenu-linkedin": { "priceId": "price_xxx", "mode": "payment", "name": "Tuto Automatisation LinkedIn" },
+  "formation-complete-prompt-engineering": { "priceId": "price_xxx", "mode": "payment", "name": "Formation Prompt Engineering" },
+  "bootcamp-nocode-pro": { "priceId": "price_xxx", "mode": "payment", "name": "Bootcamp No-Code Pro" },
+  "pricing-basic": { "priceId": "price_xxx", "mode": "subscription", "name": "Basic" },
+  "pricing-a-la-carte": { "priceId": "price_xxx", "mode": "subscription", "name": "À la carte" },
+  "pricing-premium": { "priceId": "price_xxx", "mode": "subscription", "name": "Premium" }
+}
+```
+
+Le navigateur transmet uniquement la clé d’offre; le Price ID et le mode sont choisis côté Worker. `STRIPE_CHECKOUT_ENABLED` doit rester absent ou égal à `false` tant que le catalogue, les clés Stripe de test et le webhook ne sont pas vérifiés. **Ne l’activez pas en production pour le moment** : le webhook confirme les événements, mais l’enregistrement des achats et la livraison automatique des contenus ne sont pas encore implémentés. La page de confirmation le signale explicitement.
+
+Pour les premiers essais, associez uniquement des Price IDs de test à une clé `sk_test_...` et un secret webhook de test. Vérifiez ensuite que chaque offre correspond exactement au prix affiché et à son mode (`payment` ou `subscription`). Le mode de test ou live est déterminé par les clés Stripe et les Price IDs configurés; ne mélangez pas les environnements.
 
 ## Déploiement sur Cloudflare Workers
 
-Le Worker est nommé `formationia` dans `wrangler.jsonc`. Les variables Supabase doivent être configurées dans Cloudflare avant le déploiement. Les variables `PUBLIC_SUPABASE_*` doivent être présentes dans l’environnement de build.
+Le Worker est nommé `formation` dans `wrangler.jsonc`. Les variables Supabase doivent être configurées dans Cloudflare avant le déploiement. Les variables `PUBLIC_SUPABASE_*` doivent être présentes dans l’environnement de build.
 
 1. Authentifiez Wrangler et vérifiez le compte cible :
 
