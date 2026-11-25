@@ -99,5 +99,6 @@ export default defineConfig({
   // CORRECTION ICI : On configure l'adaptateur Cloudflare pour le mode serveur pur
   adapter: cloudflare({
     imageService: 'passthrough',
+    prerenderEnvironment: 'node',
   }),
 });

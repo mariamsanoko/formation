@@ -1,12 +1,17 @@
 export const prerender = false;
 
 import { getStripeClient } from '~/lib/stripeClient.js';
+import { env } from 'cloudflare:workers';
 // Importez votre client de base de données ici si besoin (ex: Prisma, Supabase, etc.)
 
 export async function POST({ request }) {
     const stripeClient = getStripeClient();
     const signature = request.headers.get('stripe-signature');
-    const webhookSecret = import.meta.env.STRIPE_WEBHOOK_SECRET; // À ajouter dans vos variables d'environnement (.env)
+    const webhookSecret = env.STRIPE_WEBHOOK_SECRET;
+
+    if (!webhookSecret) {
+        return new Response('The STRIPE_WEBHOOK_SECRET Cloudflare secret is not configured.', { status: 500 });
+    }
 
     let event;
 

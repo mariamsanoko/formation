@@ -1,5 +1,7 @@
 {
-  // ...
+  "name": "formationia",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "logs": {
       "enabled": true,
@@ -12,6 +14,5 @@
       "head_sampling_rate": 1,
       "persist": true
     }
-  },
-  // ...
+  }
 }
