@@ -1,9 +1,10 @@
 import type { PaginateFunction } from 'astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import type { Post } from '~/types';
+import type { Post, Taxonomy } from '~/types';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
+import { blogCategories } from '~/data/blog-categories';
 
 const generatePermalink = async ({
   id,
@@ -198,20 +199,21 @@ export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: Pagin
   if (!isBlogEnabled || !isBlogCategoryRouteEnabled) return [];
 
   const posts = await fetchPosts();
-  const categories = {};
-  posts.map((post) => {
+  const categories = new Map<string, Taxonomy>();
+  posts.forEach((post) => {
     if (post.category?.slug) {
-      categories[post.category?.slug] = post.category;
+      categories.set(post.category.slug, post.category);
     }
   });
+  blogCategories.forEach((category) => categories.set(category.slug, category));
 
-  return Array.from(Object.keys(categories)).flatMap((categorySlug) =>
+  return Array.from(categories.entries()).flatMap(([categorySlug, category]) =>
     paginate(
       posts.filter((post) => post.category?.slug && categorySlug === post.category?.slug),
       {
         params: { category: categorySlug, blog: CATEGORY_BASE || undefined },
         pageSize: blogPostsPerPage,
-        props: { category: categories[categorySlug] },
+        props: { category },
       }
     )
   );

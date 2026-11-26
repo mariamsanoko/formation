@@ -1,4 +1,5 @@
 import { getPermalink, getBlogPermalink, getAsset } from './utils/permalinks';
+import { blogCategories } from './data/blog-categories';
 
 export const headerData = {
   links: [
@@ -68,13 +69,13 @@ export const headerData = {
           href: getPermalink('get-started-website-with-astro-tailwind-css', 'post'),
         },
         {
-          text: 'Article (with MDX)',
-          href: getPermalink('markdown-elements-demo-post', 'post'),
-        },
-        {
           text: 'Category Page',
           href: getPermalink('tutorials', 'category'),
         },
+        ...blogCategories.map(({ slug, title }) => ({
+          text: title,
+          href: getPermalink(slug, 'category'),
+        })),
         {
           text: 'Tag Page',
           href: getPermalink('astro', 'tag'),
