@@ -1,2 +1,3 @@
 User-agent: *
 Disallow:
+Sitemap: https://www.mariamsanoko.fr/sitemap-index.xml
